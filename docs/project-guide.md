@@ -130,24 +130,64 @@ curl http://127.0.0.1:5000/health
 
 ## 6. Docker
 
-Build the Docker image:
+The application is containerized using Docker. Gunicorn is used as the production WSGI server instead of Flask's built-in development server.
+
+### Dockerfile
+
+The Dockerfile performs the following steps:
+
+1. Uses Python 3.10 slim as the base image.
+2. Sets `/app` as the working directory.
+3. Copies `requirements.txt` and installs dependencies.
+4. Copies the application files into the container.
+5. Exposes port `5000`.
+6. Starts the Flask application using Gunicorn with two workers.
+
+### Build Docker Image
 
 ```bash
-docker build -t devops-task-manager:1.0 .
+docker build -t devops-task-manager:1.1 .
 ```
 
-Run the container:
+### Run Container
 
 ```bash
-docker run --rm -p 5000:5000 devops-task-manager:1.0
+docker run -d --name taskflow -p 5000:5000 devops-task-manager:1.1
 ```
 
-Test the running container:
+### Verify Container
 
 ```bash
-curl http://127.0.0.1:5000/health
+docker ps
 ```
 
+### Test Application
+
+Open:
+
+```text
+http://localhost:5000
+```
+
+Health endpoint:
+
+```bash
+curl http://localhost:5000/health
+```
+
+Expected response:
+
+```json
+{"status": "healthy"}
+```
+
+### Docker Hub Image
+
+The image is tagged as:
+
+```text
+aynan01/devops-task-manager:1.1
+```
 ## 7. Continuous Integration
 
 The GitHub Actions workflow runs automated tests when configured repository events trigger it.
